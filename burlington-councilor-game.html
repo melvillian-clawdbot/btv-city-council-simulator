@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burlington Councilor: A Political Survival Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 700px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c5f2d;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c5f2d;
+        }
+
+        .stat-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #2c5f2d);
+            transition: width 0.5s ease;
+        }
+
+        .content {
+            padding: 40px;
+            min-height: 300px;
+        }
+
+        .scenario h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #2c5f2d;
+        }
+
+        .scenario-text {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #555;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background: white;
+            border: 2px solid #2c5f2d;
+            color: #2c5f2d;
+            padding: 18px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .choice-btn:hover {
+            background: #2c5f2d;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(44, 95, 45, 0.3);
+        }
+
+        .intro-screen, .game-over-screen {
+            text-align: center;
+        }
+
+        .intro-screen h2, .game-over-screen h2 {
+            font-size: 26px;
+            margin-bottom: 20px;
+            color: #2c5f2d;
+        }
+
+        .intro-screen p, .game-over-screen p {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            color: #555;
+        }
+
+        .start-btn {
+            background: #2c5f2d;
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            background: #1e4620;
+            transform: scale(1.05);
+        }
+
+        .outcome {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .outcome.positive {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .outcome.negative {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .continue-btn {
+            background: #2c5f2d;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .continue-btn:hover {
+            background: #1e4620;
+        }
+
+        .game-over-screen .final-stats {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .final-stats h3 {
+            margin-bottom: 15px;
+            color: #2c5f2d;
+        }
+
+        .final-stat {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .month-counter {
+            text-align: center;
+            padding: 15px;
+            background: #e8f5e9;
+            border-bottom: 2px solid #c8e6c9;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c5f2d;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🏛️ Burlington Councilor</h1>
+            <p>Can you survive a term on the Burlington City Council?</p>
+        </div>
+
+        <div class="month-counter" id="monthCounter" style="display: none;">
+            Month <span id="monthNumber">1</span> of 24
+        </div>
+
+        <div class="stats" id="stats" style="display: none;">
+            <div class="stat">
+                <div class="stat-label">Approval Rating</div>
+                <div class="stat-value" id="approval">75%</div>
+                <div class="stat-bar">
+                    <div class="stat-bar-fill" id="approvalBar" style="width: 75%"></div>
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Political Capital</div>
+                <div class="stat-value" id="capital">50</div>
+                <div class="stat-bar">
+                    <div class="stat-bar-fill" id="capitalBar" style="width: 50%"></div>
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Energy</div>
+                <div class="stat-value" id="energy">100%</div>
+                <div class="stat-bar">
+                    <div class="stat-bar-fill" id="energyBar" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content" id="content">
+            <div class="intro-screen">
+                <h2>Welcome to Burlington City Council</h2>
+                <p>You've just been elected to the Burlington, Vermont City Council. Your constituents have high hopes, but limited patience.</p>
+                <p>Over the next 24 months, you'll face difficult decisions about housing, development, public safety, and more. Each choice affects your approval rating, political capital, and personal energy.</p>
+                <p>If any stat drops to zero, your term ends early. Can you make it to re-election?</p>
+                <button class="start-btn" onclick="startGame()">Begin Your Term</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            month: 1,
+            approval: 75,
+            capital: 50,
+            energy: 100,
+            scenarioIndex: 0,
+            decisions: []
+        };
+
+        const scenarios = [
+            {
+                title: "The Waterfront Development Proposal",
+                text: "A developer wants to build luxury condos on the waterfront. Supporters say it will bring tax revenue and jobs. Opponents argue it blocks lake access and displaces existing businesses. The planning commission is split. Your vote could be the deciding factor.",
+                choices: [
+                    {
+                        text: "Support the development - Burlington needs the tax revenue and housing",
+                        outcome: "Progressive activists protest outside your house for a week. Local business owners thank you privately.",
+                        effects: { approval: -15, capital: +10, energy: -10 }
+                    },
+                    {
+                        text: "Oppose the development - protect public lake access",
+                        outcome: "Activists celebrate, but the business community is frustrated. The mayor calls to express disappointment.",
+                        effects: { approval: +10, capital: -15, energy: -5 }
+                    },
+                    {
+                        text: "Propose a compromise with more affordable units and public space",
+                        outcome: "Both sides are somewhat satisfied but also somewhat disappointed. The compromise takes 20 hours of negotiation meetings.",
+                        effects: { approval: 0, capital: -5, energy: -20 }
+                    }
+                ]
+            },
+            {
+                title: "Police Budget Hearing",
+                text: "It's budget season. Community activists are demanding a 20% cut to the police budget to fund social services. The police union warns this will compromise public safety. Local businesses are divided. The hearing room is packed.",
+                choices: [
+                    {
+                        text: "Support the 20% cut and redirect funds to social services",
+                        outcome: "You receive hate mail and angry calls from some residents. But youth organizers name you 'Councilor of the Year.'",
+                        effects: { approval: -10, capital: +15, energy: -15 }
+                    },
+                    {
+                        text: "Oppose any cuts - maintain current police funding",
+                        outcome: "The police union endorses you. Progressive groups vow to find a challenger for your seat.",
+                        effects: { approval: -15, capital: +5, energy: -10 }
+                    },
+                    {
+                        text: "Propose a 5% cut with performance metrics and community oversight",
+                        outcome: "Nobody loves it, but most can live with it. You spend weeks defending the compromise at community meetings.",
+                        effects: { approval: -5, capital: 0, energy: -25 }
+                    }
+                ]
+            },
+            {
+                title: "The Homeless Encampment",
+                text: "A homeless encampment has formed in a downtown park. Business owners want immediate removal. Advocates demand permanent supportive housing. The city manager says there's no shelter space available. Cameras are rolling at tonight's council meeting.",
+                choices: [
+                    {
+                        text: "Vote to clear the encampment and enforce anti-camping ordinances",
+                        outcome: "Downtown businesses thank you. Protesters call you heartless. The encampment moves two blocks away.",
+                        effects: { approval: -20, capital: +10, energy: -15 }
+                    },
+                    {
+                        text: "Vote to keep the encampment and create a sanctioned site with services",
+                        outcome: "Housing advocates praise you. Property owners threaten to recall you. Your inbox floods with angry emails.",
+                        effects: { approval: +5, capital: -10, energy: -20 }
+                    },
+                    {
+                        text: "Abstain and call for more study and community input",
+                        outcome: "Everyone is angry at your indecision. The issue dominates the next three council meetings.",
+                        effects: { approval: -10, capital: -15, energy: -15 }
+                    }
+                ]
+            },
+            {
+                title: "The Late Night Council Meeting",
+                text: "It's 11:45 PM and you're only halfway through the agenda. There's a contentious zoning vote coming up that you care deeply about. But you have to work your day job tomorrow at 8 AM, and you're exhausted.",
+                choices: [
+                    {
+                        text: "Stay until the end - this vote matters",
+                        outcome: "You make it through the vote but you're a zombie at work tomorrow. Your boss is not pleased.",
+                        effects: { approval: +5, capital: +5, energy: -30 }
+                    },
+                    {
+                        text: "Leave now - your health and job matter too",
+                        outcome: "The zoning vote fails 6-5. Advocates who were counting on you feel betrayed.",
+                        effects: { approval: -15, capital: -10, energy: -5 }
+                    },
+                    {
+                        text: "Ask to table the item until next meeting",
+                        outcome: "The motion fails - other councilors are annoyed. You end up staying anyway.",
+                        effects: { approval: -5, capital: -5, energy: -25 }
+                    }
+                ]
+            },
+            {
+                title: "The Parking Lot Development",
+                text: "A downtown parking lot could become affordable housing, but local businesses say they'll lose customers without parking. The Chamber of Commerce is lobbying hard. Housing advocates pack the meeting wearing matching t-shirts.",
+                choices: [
+                    {
+                        text: "Vote for housing - parking isn't more important than homes",
+                        outcome: "Three businesses close in the next year. Housing advocates celebrate. The mayor praises your vision.",
+                        effects: { approval: 0, capital: +10, energy: -10 }
+                    },
+                    {
+                        text: "Vote to keep the parking lot",
+                        outcome: "Business owners buy you coffee. Housing advocates create a viral TikTok criticizing your vote.",
+                        effects: { approval: -15, capital: +5, energy: -5 }
+                    },
+                    {
+                        text: "Require the developer to include underground parking",
+                        outcome: "The developer says it's not financially viable and withdraws. Both sides blame you.",
+                        effects: { approval: -20, capital: -15, energy: -10 }
+                    }
+                ]
+            },
+            {
+                title: "Your Constituent's Crisis",
+                text: "A constituent calls you at 9 PM on Friday. They're being evicted Monday morning and have nowhere to go with their two kids. They're desperate. You have family plans this weekend.",
+                choices: [
+                    {
+                        text: "Spend your weekend making calls and finding resources",
+                        outcome: "You help them find temporary housing. Your family is disappointed but understanding. You're exhausted Monday.",
+                        effects: { approval: +10, capital: 0, energy: -25 }
+                    },
+                    {
+                        text: "Give them resource numbers and follow up Monday",
+                        outcome: "They end up in a shelter. They tell their story at public comment. 'My councilor couldn't be bothered.'",
+                        effects: { approval: -15, capital: 0, energy: -5 }
+                    },
+                    {
+                        text: "Connect them with your staff aide to handle it",
+                        outcome: "Oh wait, you don't have a staff aide. Burlington City Councilors are part-time and unpaid.",
+                        effects: { approval: -10, capital: -5, energy: -10 }
+                    }
+                ]
+            },
+            {
+                title: "The Bike Lane Controversy",
+                text: "The city wants to add protected bike lanes on a major street, removing parking spots. Cyclists say it will save lives. Drivers and some business owners are furious. The public hearing goes until midnight.",
+                choices: [
+                    {
+                        text: "Support the bike lanes - Burlington should lead on climate action",
+                        outcome: "You get doxxed by angry drivers on local Facebook groups. The cycling community makes you a hero.",
+                        effects: { approval: -5, capital: +10, energy: -15 }
+                    },
+                    {
+                        text: "Oppose the bike lanes - keep the parking",
+                        outcome: "Cyclists chain their bikes in front of City Hall in protest. A driver buys you lunch.",
+                        effects: { approval: -10, capital: +5, energy: -10 }
+                    },
+                    {
+                        text: "Propose studying traffic patterns for another six months",
+                        outcome: "The cyclist who was almost killed last month gives tearful testimony. Everyone thinks you're stalling.",
+                        effects: { approval: -15, capital: -10, energy: -20 }
+                    }
+                ]
+            },
+            {
+                title: "The Anonymous Tip",
+                text: "You receive an anonymous tip that a fellow councilor is accepting inappropriate gifts from developers. You don't have proof, but the allegations are serious. This councilor has been helpful to you.",
+                choices: [
+                    {
+                        text: "Report it to the city attorney immediately",
+                        outcome: "An investigation finds nothing conclusive. The councilor and their allies freeze you out of negotiations.",
+                        effects: { approval: +5, capital: -20, energy: -10 }
+                    },
+                    {
+                        text: "Confront the councilor privately first",
+                        outcome: "They deny everything and stop taking your calls. The issue festers. You lose sleep over it.",
+                        effects: { approval: 0, capital: -10, energy: -20 }
+                    },
+                    {
+                        text: "Ignore it - anonymous tips are often unreliable",
+                        outcome: "Six months later, the allegations surface publicly. People ask why you didn't act.",
+                        effects: { approval: -15, capital: -5, energy: -5 }
+                    }
+                ]
+            },
+            {
+                title: "The School Budget Crisis",
+                text: "The school district needs an additional $2 million or they'll cut staff. The city could help, but it means raising property taxes. Homeowners are already stretched thin. Teachers and parents flood the meeting.",
+                choices: [
+                    {
+                        text: "Vote to increase taxes to fund schools",
+                        outcome: "Fixed-income seniors complain at every meeting. Teachers union endorses you for re-election.",
+                        effects: { approval: -10, capital: +15, energy: -10 }
+                    },
+                    {
+                        text: "Vote against the tax increase",
+                        outcome: "Class sizes increase to 35 students. A teacher writes an op-ed: 'Our Councilor Doesn't Value Education.'",
+                        effects: { approval: -20, capital: +5, energy: -15 }
+                    },
+                    {
+                        text: "Propose cutting other city services to fund schools without tax increases",
+                        outcome: "Every department head is now angry at you. The budget process becomes a nightmare.",
+                        effects: { approval: -5, capital: -15, energy: -25 }
+                    }
+                ]
+            },
+            {
+                title: "The Climate Resolution",
+                text: "Activists want the council to pass a resolution declaring a climate emergency and committing to net-zero by 2030. It's largely symbolic but would guide future policy. Business groups call it 'unrealistic and harmful.'",
+                choices: [
+                    {
+                        text: "Enthusiastically support the resolution",
+                        outcome: "You become the face of Burlington's climate action. Industry groups target you as 'anti-business.'",
+                        effects: { approval: +15, capital: -10, energy: -5 }
+                    },
+                    {
+                        text: "Vote against it as unrealistic",
+                        outcome: "Youth climate strikers protest outside your home. 'How can you live with yourself?'",
+                        effects: { approval: -20, capital: +10, energy: -15 }
+                    },
+                    {
+                        text: "Support it but push to soften the timeline",
+                        outcome: "The compromise resolution passes 10-2. Activists call you a moderate sellout.",
+                        effects: { approval: -5, capital: 0, energy: -10 }
+                    }
+                ]
+            },
+            {
+                title: "Your Day Job vs. Council Duties",
+                text: "There's a crucial vote tomorrow, but your employer is insisting you attend a mandatory meeting during the council session. You've already used a lot of flexibility. Your job provides your actual income.",
+                choices: [
+                    {
+                        text: "Miss the vote - you need your job",
+                        outcome: "The measure fails by one vote. Supporters are livid: 'Where were you when we needed you?'",
+                        effects: { approval: -25, capital: -15, energy: 0 }
+                    },
+                    {
+                        text: "Call in sick to work and attend the vote",
+                        outcome: "The vote succeeds, but your employer suspects you lied. Your relationship at work deteriorates.",
+                        effects: { approval: +10, capital: +10, energy: -20 }
+                    },
+                    {
+                        text: "Try to convince your boss to let you leave early",
+                        outcome: "Your boss reluctantly agrees but makes it clear this can't keep happening. You're burning through goodwill.",
+                        effects: { approval: +5, capital: +5, energy: -15 }
+                    }
+                ]
+            },
+            {
+                title: "The Racist Incident",
+                text: "A constituent reports that a city department head made racist comments. The employee denies it. There are no witnesses. The story is gaining traction on social media. You're being asked to take a stand.",
+                choices: [
+                    {
+                        text: "Call for immediate termination",
+                        outcome: "The union files a grievance. You're accused of not following due process. A lawsuit looms.",
+                        effects: { approval: +5, capital: -15, energy: -20 }
+                    },
+                    {
+                        text: "Support a full investigation before any action",
+                        outcome: "Community members call you complicit. 'Whose side are you on?' The investigation takes months.",
+                        effects: { approval: -15, capital: 0, energy: -15 }
+                    },
+                    {
+                        text: "Call for mandatory anti-racism training for all staff",
+                        outcome: "This satisfies no one. The victim feels dismissed. The employee feels vindicated. Training is boring.",
+                        effects: { approval: -10, capital: -10, energy: -10 }
+                    }
+                ]
+            },
+            {
+                title: "The Personal Attack",
+                text: "An opposition blog published your home address and a misleading article about your voting record. You're getting threatening messages. Your family is scared. This is escalating quickly.",
+                choices: [
+                    {
+                        text: "Go public about the harassment and call it out",
+                        outcome: "You get sympathy and support, but also more attention from trolls. Your mentions become a cesspool.",
+                        effects: { approval: +10, capital: +5, energy: -20 }
+                    },
+                    {
+                        text: "Ignore it and don't give them the attention",
+                        outcome: "The attacks continue. Your family questions why you're putting them through this. You can't sleep.",
+                        effects: { approval: 0, capital: 0, energy: -25 }
+                    },
+                    {
+                        text: "Consult a lawyer about legal action",
+                        outcome: "The lawyer says you have a weak case and it'll cost $5,000+ to pursue. You're on your own.",
+                        effects: { approval: 0, capital: -5, energy: -15 }
+                    }
+                ]
+            },
+            {
+                title: "The Progressive Purity Test",
+                text: "Activists want you to sign a pledge committing to specific votes on 15 different issues. Some align with your values, others don't. They say they'll only support councilors who sign. Refusal means being labeled 'not a real progressive.'",
+                choices: [
+                    {
+                        text: "Sign the pledge - you agree with most of it anyway",
+                        outcome: "You're now locked into positions before hearing debate. Moderate constituents feel you're not listening.",
+                        effects: { approval: -10, capital: +10, energy: -5 }
+                    },
+                    {
+                        text: "Refuse to sign - you need to evaluate each issue independently",
+                        outcome: "The group endorses your opponent and runs attack ads. 'Not one of us.'",
+                        effects: { approval: -15, capital: -10, energy: -10 }
+                    },
+                    {
+                        text: "Sign with reservations and caveats",
+                        outcome: "They reject your conditional signature and blast you as wishy-washy. You've pleased no one.",
+                        effects: { approval: -15, capital: -15, energy: -15 }
+                    }
+                ]
+            },
+            {
+                title: "The Big Donor",
+                text: "A wealthy resident who donated to your campaign invites you to lunch. They're charming and passionate about Burlington. Then they casually mention they're about to propose a major development and hope you'll 'keep an open mind.'",
+                choices: [
+                    {
+                        text: "Politely decline to discuss the project outside official channels",
+                        outcome: "They're offended and withdraw their support. Your opponent suddenly has a new major donor.",
+                        effects: { approval: +5, capital: -10, energy: -5 }
+                    },
+                    {
+                        text: "Listen to their pitch but make no commitments",
+                        outcome: "They tell everyone you're 'on board.' Now you have to publicly contradict them. Awkward.",
+                        effects: { approval: -10, capital: -10, energy: -10 }
+                    },
+                    {
+                        text: "Hear them out and evaluate on the merits",
+                        outcome: "Opponents accuse you of being in the donor's pocket, regardless of how you ultimately vote.",
+                        effects: { approval: -15, capital: 0, energy: -10 }
+                    }
+                ]
+            },
+            {
+                title: "The Exhaustion",
+                text: "It's month 18. You're burned out. Council meetings, constituent emails, your day job, family neglected. A friend offers you their vacation cabin for a week. The next council meeting has important votes.",
+                choices: [
+                    {
+                        text: "Skip the vacation - duty calls",
+                        outcome: "You attend the meeting but you're barely functional. You snap at a constituent during public comment.",
+                        effects: { approval: -10, capital: +5, energy: -25 }
+                    },
+                    {
+                        text: "Take the vacation - you're no good to anyone burned out",
+                        outcome: "The break helps, but important amendments pass without you. Your absence is noted.",
+                        effects: { approval: -15, capital: -10, energy: +30 }
+                    },
+                    {
+                        text: "Try to do both - vacation but call in for the votes",
+                        outcome: "Your cell signal is spotty. You miss context. You make bad calls on two votes. The vacation is stressful.",
+                        effects: { approval: -10, capital: -10, energy: -5 }
+                    }
+                ]
+            },
+            {
+                title: "The Media Gotcha",
+                text: "A reporter asks you for a comment on a breaking story you know nothing about. You're caught off guard. Your response will be quoted. The camera is rolling.",
+                choices: [
+                    {
+                        text: "Admit you haven't reviewed the details yet",
+                        outcome: "Headline: 'Councilor Uninformed on Major Issue.' Your opponent uses it in campaign ads.",
+                        effects: { approval: -15, capital: -10, energy: -5 }
+                    },
+                    {
+                        text: "Give a generic political answer to avoid looking uninformed",
+                        outcome: "Activists call you a typical politician. 'Just word salad, no substance.'",
+                        effects: { approval: -10, capital: -5, energy: -5 }
+                    },
+                    {
+                        text: "Take a strong position based on your gut instinct",
+                        outcome: "Turns out the story was more nuanced than you thought. You have to walk back your comments tomorrow.",
+                        effects: { approval: -20, capital: -15, energy: -15 }
+                    }
+                ]
+            },
+            {
+                title: "The Affordable Housing Lottery",
+                text: "200 people applied for 8 affordable housing units. You're at the lottery. You recognize several faces - people who've testified, who've emailed you. 192 of them will lose today. One approaches you afterward in tears.",
+                choices: [
+                    {
+                        text: "Spend time with them, try to find other resources",
+                        outcome: "You spend three hours helping but there are no good options. You go home emotionally drained.",
+                        effects: { approval: +5, capital: 0, energy: -20 }
+                    },
+                    {
+                        text: "Express sympathy but explain you can't help individuals",
+                        outcome: "They understand but you see the despair in their eyes. You think about it for weeks.",
+                        effects: { approval: 0, capital: 0, energy: -10 }
+                    },
+                    {
+                        text: "Use your position to make calls on their behalf",
+                        outcome: "Word spreads that you helped this person. Now everyone wants special treatment. Where's the line?",
+                        effects: { approval: -10, capital: -10, energy: -15 }
+                    }
+                ]
+            },
+            {
+                title: "The Re-Election Decision",
+                text: "It's month 20. A challenger has announced. Your family wants you to quit. Your allies want you to run again. You think about everything you've been through. You think about what you've accomplished. What now?",
+                choices: [
+                    {
+                        text: "Announce you're running for re-election",
+                        outcome: "Your family is disappointed but supportive. The campaign will consume the next 6 months. Here we go again.",
+                        effects: { approval: +10, capital: +15, energy: -20 }
+                    },
+                    {
+                        text: "Announce you're stepping down",
+                        outcome: "Some supporters feel betrayed. 'We needed you.' Others understand. You feel relief and guilt simultaneously.",
+                        effects: { approval: -10, capital: -20, energy: +20 }
+                    },
+                    {
+                        text: "Delay your decision - you need more time to think",
+                        outcome: "Your indecision creates a vacuum. Rumors spread. Other candidates position themselves. You lose the first mover advantage.",
+                        effects: { approval: -15, capital: -10, energy: -15 }
+                    }
+                ]
+            }
+        ];
+
+        function startGame() {
+            gameState = {
+                month: 1,
+                approval: 75,
+                capital: 50,
+                energy: 100,
+                scenarioIndex: 0,
+                decisions: []
+            };
+
+            document.getElementById('stats').style.display = 'grid';
+            document.getElementById('monthCounter').style.display = 'block';
+            updateStats();
+            showNextScenario();
+        }
+
+        function updateStats() {
+            // Ensure stats don't go below 0 or above 100
+            gameState.approval = Math.max(0, Math.min(100, gameState.approval));
+            gameState.capital = Math.max(0, Math.min(100, gameState.capital));
+            gameState.energy = Math.max(0, Math.min(100, gameState.energy));
+
+            document.getElementById('approval').textContent = gameState.approval + '%';
+            document.getElementById('capital').textContent = gameState.capital;
+            document.getElementById('energy').textContent = gameState.energy + '%';
+
+            document.getElementById('approvalBar').style.width = gameState.approval + '%';
+            document.getElementById('capitalBar').style.width = gameState.capital + '%';
+            document.getElementById('energyBar').style.width = gameState.energy + '%';
+
+            document.getElementById('monthNumber').textContent = gameState.month;
+
+            // Check for game over conditions
+            if (gameState.approval <= 0) {
+                endGame("Your approval rating hit zero. A recall petition gained enough signatures. Your term ends early.");
+            } else if (gameState.capital <= 0) {
+                endGame("You've lost all political capital. No one returns your calls. You can't get anything done. You resign in frustration.");
+            } else if (gameState.energy <= 0) {
+                endGame("You're completely burned out. Your doctor says you need to step away for your health. You resign your seat.");
+            }
+        }
+
+        function showNextScenario() {
+            if (gameState.scenarioIndex >= scenarios.length || gameState.month > 24) {
+                // Game completed successfully
+                endGame("Congratulations! You survived your entire two-year term. Against all odds, you made it.");
+                return;
+            }
+
+            const scenario = scenarios[gameState.scenarioIndex];
+            const content = document.getElementById('content');
+
+            content.innerHTML = `
+                <div class="scenario">
+                    <h2>${scenario.title}</h2>
+                    <p class="scenario-text">${scenario.text}</p>
+                    <div class="choices">
+                        ${scenario.choices.map((choice, index) => `
+                            <button class="choice-btn" onclick="makeChoice(${index})">
+                                ${choice.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function makeChoice(choiceIndex) {
+            const scenario = scenarios[gameState.scenarioIndex];
+            const choice = scenario.choices[choiceIndex];
+
+            // Record the decision
+            gameState.decisions.push({
+                scenario: scenario.title,
+                choice: choice.text,
+                month: gameState.month
+            });
+
+            // Show outcome
+            const outcomeClass =
+                (choice.effects.approval > 0 || choice.effects.capital > 0 || choice.effects.energy > 0) ? 'positive' :
+                (choice.effects.approval < 0 || choice.effects.capital < 0 || choice.effects.energy < 0) ? 'negative' : '';
+
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="scenario">
+                    <h2>${scenario.title}</h2>
+                    <p class="scenario-text">${scenario.text}</p>
+                    <div class="outcome ${outcomeClass}">
+                        <strong>Outcome:</strong><br>
+                        ${choice.outcome}
+                        <br><br>
+                        <strong>Effects:</strong><br>
+                        Approval: ${choice.effects.approval > 0 ? '+' : ''}${choice.effects.approval}% |
+                        Political Capital: ${choice.effects.capital > 0 ? '+' : ''}${choice.effects.capital} |
+                        Energy: ${choice.effects.energy > 0 ? '+' : ''}${choice.effects.energy}%
+                    </div>
+                    <button class="continue-btn" onclick="continueGame()">Continue</button>
+                </div>
+            `;
+
+            // Apply effects
+            gameState.approval += choice.effects.approval;
+            gameState.capital += choice.effects.capital;
+            gameState.energy += choice.effects.energy;
+
+            updateStats();
+        }
+
+        function continueGame() {
+            gameState.scenarioIndex++;
+            gameState.month += Math.floor(Math.random() * 2) + 1; // Advance 1-2 months
+
+            updateStats();
+
+            // Check if game should continue
+            if (gameState.approval > 0 && gameState.capital > 0 && gameState.energy > 0) {
+                if (gameState.month <= 24 && gameState.scenarioIndex < scenarios.length) {
+                    showNextScenario();
+                } else {
+                    endGame("Congratulations! You survived your entire two-year term on Burlington City Council. You're bruised, exhausted, but you made it. Few do.");
+                }
+            }
+        }
+
+        function endGame(message) {
+            const content = document.getElementById('content');
+
+            let outcomeMessage = "";
+            if (gameState.month >= 24 || gameState.scenarioIndex >= scenarios.length) {
+                outcomeMessage = "You made it to the end! You're a rare breed - most councilors don't seek re-election.";
+            } else {
+                outcomeMessage = "Your term ended early. Welcome to the club - local politics isn't for the faint of heart.";
+            }
+
+            content.innerHTML = `
+                <div class="game-over-screen">
+                    <h2>Game Over</h2>
+                    <p>${message}</p>
+
+                    <div class="final-stats">
+                        <h3>Final Stats</h3>
+                        <div class="final-stat">
+                            <span>Months Served:</span>
+                            <strong>${gameState.month} of 24</strong>
+                        </div>
+                        <div class="final-stat">
+                            <span>Final Approval:</span>
+                            <strong>${gameState.approval}%</strong>
+                        </div>
+                        <div class="final-stat">
+                            <span>Political Capital:</span>
+                            <strong>${gameState.capital}</strong>
+                        </div>
+                        <div class="final-stat">
+                            <span>Remaining Energy:</span>
+                            <strong>${gameState.energy}%</strong>
+                        </div>
+                        <div class="final-stat">
+                            <span>Decisions Made:</span>
+                            <strong>${gameState.decisions.length}</strong>
+                        </div>
+                    </div>
+
+                    <p>${outcomeMessage}</p>
+
+                    <p style="margin-top: 20px; font-style: italic; color: #666;">
+                        "Being on city council is like having a second full-time job that pays nothing,
+                        where everyone has an opinion about your performance, and half your constituents
+                        will hate you no matter what you do. But someone has to do it."
+                    </p>
+
+                    <button class="start-btn" onclick="startGame()">Try Again</button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
